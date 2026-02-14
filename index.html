@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLFFY | Subjunctive Mix</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        spotGreen: '#1DB954',
+                        spotBlack: '#121212',
+                        spotDark: '#191414',
+                        spotLight: '#282828',
+                        wolfBlue: '#3d91f4',
+                        wolfGold: '#FFD700',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Base do sistema de cores e layout */
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 28px;
+        }
+
+        .input-mission {
+            background: #2a2a2a;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            color: #fff;
+            padding: 16px;
+            font-weight: 700;
+            width: 100%;
+            outline: none;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            font-size: 16px; 
+            text-align: center;
+        }
+
+        .input-mission:focus {
+            background: #333;
+            border-color: #1DB954;
+        }
+
+        .btn-spotify {
+            background-color: #1DB954;
+            color: black;
+            font-weight: 900;
+            border-radius: 500px;
+            padding: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.2s;
+            width: 100%;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+
+        .btn-spotify:active { transform: scale(0.96); }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: #1DB954;
+            border-radius: 4px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .animate-card { animation: slideIn 0.4s ease-out; }
+        @keyframes slideIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        
+        .shake { animation: shake 0.4s ease-in-out; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        .note-box {
+            background: rgba(61, 145, 244, 0.1);
+            border-left: 4px solid #3d91f4;
+            padding: 15px;
+            font-size: 12px;
+            color: #ccc;
+            margin-bottom: 20px;
+            border-radius: 0 12px 12px 0;
+        }
+
+        /* Painel de Resposta Revelada */
+        .reveal-box {
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px dashed var(--wolfGold);
+            padding: 12px;
+            border-radius: 12px;
+            margin-top: 15px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            color: var(--wolfGold);
+            font-size: 14px;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+    </style>
+</head>
+<body class="p-6">
+
+    <!-- CABEÇALHO DE PROGRESSO -->
+    <div id="ui-header" class="hidden mb-6">
+        <div class="flex justify-between items-center mb-2">
+            <span class="text-[10px] font-black text-spotGreen uppercase tracking-[0.2em]" id="track-info">Track 1 / 15</span>
+            <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest italic">B1 Protocol</span>
+        </div>
+        <div class="h-1.5 w-full bg-white/10 rounded-full">
+            <div id="progress-fill" class="progress-bar-fill" style="width: 0%;"></div>
+        </div>
+    </div>
+
+    <!-- TELA INICIAL -->
+    <div id="start-screen" class="flex-1 flex flex-col items-center justify-center text-center animate-card">
+        <div class="w-52 h-52 mb-10 relative group">
+            <div class="absolute inset-0 bg-spotGreen blur-2xl opacity-20 group-hover:opacity-40 transition-opacity"></div>
+            <div class="relative aspect-square bg-gradient-to-br from-spotGreen to-blue-900 rounded-2xl flex items-center justify-center shadow-2xl">
+                <i class="fa-solid fa-wand-magic-sparkles text-7xl text-white"></i>
+            </div>
+            <div class="absolute -bottom-4 -right-4 bg-spotGreen w-14 h-14 rounded-full flex items-center justify-center text-black shadow-xl">
+                <i class="fa-solid fa-play text-xl ml-1"></i>
+            </div>
+        </div>
+        <h1 class="text-3xl font-black mb-4 font-['Montserrat'] uppercase italic">Imaginary Mix</h1>
+        <p class="text-gray-400 mb-12 italic text-sm">
+            Master the difference between reality<br>and imagination. Let's sync.
+        </p>
+        <button onclick="startMission()" class="btn-spotify">Initialize Protocol</button>
+    </div>
+
+    <!-- GAME ENGINE -->
+    <div id="game-screen" class="hidden flex-1 flex flex-col">
+        
+        <div id="quest-card" class="glass-card p-8 flex flex-col justify-center relative overflow-hidden mb-8 min-h-[280px] animate-card">
+            
+            <!-- Explicação Técnica -->
+            <div id="grammar-note" class="note-box hidden">
+                <p class="leading-relaxed">
+                    <strong class="text-wolfBlue">GRAMMAR SYNC:</strong><br>
+                    Use <span class="text-white">"if I were"</span> for imaginary situations.<br>
+                    Use <span class="text-white">"if I was"</span> for real situations in the past.
+                </p>
+            </div>
+
+            <div class="flex justify-center mb-6">
+                <div id="mission-icon" class="w-14 h-14 bg-white/5 rounded-full flex items-center justify-center text-spotGreen text-2xl">
+                    <i class="fa-solid fa-microchip"></i>
+                </div>
+            </div>
+            
+            <h2 id="prompt-text" class="text-2xl font-bold leading-relaxed text-center text-gray-100 mb-4"></h2>
+            
+            <div id="feedback-msg" class="h-5 text-[10px] font-black uppercase text-center tracking-widest mb-2"></div>
+            
+            <!-- Caixa de Resposta Revelada (Após 4 erros) -->
+            <div id="reveal-answer" class="reveal-box text-center">
+                <i class="fa-solid fa-eye mr-2"></i> REVEALED: <span id="revealed-text"></span>
+            </div>
+        </div>
+
+        <!-- Inputs Section -->
+        <div id="input-group" class="space-y-4 mb-8">
+            <input type="text" id="ans1" class="input-mission" placeholder="VERB 1" autocomplete="off" spellcheck="false">
+            <input type="text" id="ans2" class="input-mission" placeholder="VERB 2" autocomplete="off" spellcheck="false">
+        </div>
+
+        <div class="mt-auto">
+            <button onclick="checkAnswer()" id="main-btn" class="btn-spotify">Sync Answer</button>
+        </div>
+    </div>
+
+    <!-- SUCESSO FINAL -->
+    <div id="end-screen" class="hidden flex-1 flex flex-col items-center justify-center text-center animate-card">
+        <div class="w-28 h-28 bg-spotGreen rounded-full flex items-center justify-center text-black text-5xl mb-8 shadow-[0_0_50px_rgba(29,185,84,0.4)]">
+            <i class="fa-solid fa-check-double"></i>
+        </div>
+        <h1 class="text-4xl font-black mb-4 font-['Montserrat'] uppercase italic">Protocol Synced</h1>
+        <p class="text-gray-400 mb-12 italic">You've mastered the Unreal Mood.<br>Mind-Reality Sync: 100%</p>
+        <button onclick="location.reload()" class="btn-spotify !bg-white !text-black">Restart Mission</button>
+    </div>
+
+    <script>
+        // Dados dos exercícios com suporte a múltiplas respostas e dicas
+        const missionList = [
+            { q: "If I ______ (be) you, I ______ (buy) a castle.", a1: ["WERE", "WAS"], a2: ["WOULD BUY", "WOULD", "I WOULD BUY", "ID BUY", "I'D BUY"], icon: "fa-crown", showNote: true },
+            { q: "If I ______ (was/were) rude yesterday, I ______ (be) sorry.", a1: ["WAS"], a2: ["AM", "I AM"], icon: "fa-clock-rotate-left" },
+            { q: "I ______ (travel) if I ______ (have) money.", a1: ["WOULD TRAVEL", "WOULD", "ID TRAVEL", "I'D TRAVEL"], a2: ["HAD"], icon: "fa-plane" },
+            { q: "If she ______ (be) rich, she ______ (not work).", a1: ["WERE", "WAS"], a2: ["WOULD NOT WORK", "WOULDNT WORK", "WOULDN'T WORK", "WOULD NOT", "WOULDNT"], icon: "fa-gem" },
+            { q: "If I ______ (win) the race, I ______ (be) happy.", a1: ["WON"], a2: ["WOULD BE", "WOULD", "I WOULD BE"], icon: "fa-medal" },
+            { q: "If it ______ (snow) today, we ______ (ski).", a1: ["SNOWED"], a2: ["WOULD SKI", "WOULD", "WE WOULD SKI"], icon: "fa-snowflake" },
+            { q: "I ______ (help) you if I ______ (know) how.", a1: ["WOULD HELP", "WOULD", "ID HELP"], a2: ["KNEW"], icon: "fa-lightbulb" },
+            { q: "If I ______ (be) an animal, I ______ (be) a wolf.", a1: ["WERE", "WAS"], a2: ["WOULD BE", "WOULD", "I WOULD BE"], icon: "fa-paw" },
+            { q: "If you ______ (ask) her, she ______ (say) yes.", a1: ["ASKED"], a2: ["WOULD SAY", "WOULD", "SHE WOULD SAY"], icon: "fa-comments" },
+            { q: "If I ______ (be) invisible, I ______ (spy) on them.", a1: ["WERE", "WAS"], a2: ["WOULD SPY", "WOULD", "ID SPY"], icon: "fa-ghost" },
+            { q: "Life ______ (be) easy if it ______ (not be) complicated.", a1: ["WOULD BE", "WOULD"], a2: ["WERE NOT", "WASN'T", "WAS NOT", "WEREN'T", "WASNT", "WERENT"], icon: "fa-heart" },
+            { q: "If I ______ (can) fly, I ______ (see) the world.", a1: ["COULD"], a2: ["WOULD SEE", "WOULD", "ID SEE"], icon: "fa-earth-europe" },
+            { q: "We ______ (arrive) early if we ______ (drive).", a1: ["WOULD ARRIVE", "WOULD", "WED ARRIVE"], a2: ["DROVE"], icon: "fa-car" },
+            { q: "If the moon ______ (fall), the world ______ (end).", a1: ["FELL"], a2: ["WOULD END", "WOULD"], icon: "fa-moon" },
+            { q: "If I ______ (be) the President, I ______ (change) the laws.", a1: ["WERE", "WAS"], a2: ["WOULD CHANGE", "WOULD", "ID CHANGE"], icon: "fa-gavel" }
+        ];
+
+        let currentIdx = 0;
+        let attemptsCount = 0;
+        let processing = false;
+
+        function startMission() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('ui-header').classList.remove('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            loadQuest();
+        }
+
+        function loadQuest() {
+            const quest = missionList[currentIdx];
+            const card = document.getElementById('quest-card');
+            const note = document.getElementById('grammar-note');
+            const icon = document.getElementById('mission-icon');
+            const prompt = document.getElementById('prompt-text');
+            const fill = document.getElementById('progress-fill');
+            const info = document.getElementById('track-info');
+            const reveal = document.getElementById('reveal-answer');
+            
+            // Reset de estado da questão
+            attemptsCount = 0;
+            reveal.style.display = "none";
+
+            card.classList.remove('animate-card');
+            void card.offsetWidth;
+            card.classList.add('animate-card');
+
+            prompt.innerHTML = quest.q.replace('______', '<span class="text-spotGreen">?</span>').replace('______', '<span class="text-wolfGold">?</span>');
+            icon.innerHTML = `<i class="fa-solid ${quest.icon}"></i>`;
+            info.innerText = `Track ${currentIdx + 1} / ${missionList.length}`;
+            fill.style.width = `${(currentIdx / missionList.length) * 100}%`;
+
+            if(quest.showNote) note.classList.remove('hidden');
+            else note.classList.add('hidden');
+
+            const inp1 = document.getElementById('ans1');
+            const inp2 = document.getElementById('ans2');
+            inp1.value = "";
+            inp2.value = "";
+            inp1.disabled = false;
+            inp2.disabled = false;
+            document.getElementById('feedback-msg').innerText = "";
+            document.getElementById('main-btn').disabled = false;
+            
+            inp1.focus();
+            processing = false;
+        }
+
+        function checkAnswer() {
+            if (processing) return;
+
+            const q = missionList[currentIdx];
+            const v1 = document.getElementById('ans1').value.toUpperCase().trim();
+            const v2 = document.getElementById('ans2').value.toUpperCase().trim();
+            const feedback = document.getElementById('feedback-msg');
+            const card = document.getElementById('quest-card');
+            const reveal = document.getElementById('reveal-answer');
+            const revealText = document.getElementById('revealed-text');
+
+            // Limpeza robusta de caracteres especiais e espaços
+            const clean = (s) => s.replace(/['’]/g, "").replace(/\s+/g, " ").trim();
+
+            const check1 = q.a1.some(valid => clean(v1) === clean(valid));
+            const check2 = q.a2.some(valid => clean(v2) === clean(valid));
+
+            if (check1 && check2) {
+                processing = true;
+                feedback.innerHTML = '<span class="text-spotGreen"><i class="fa-solid fa-circle-check mr-2"></i>SYNCHRONIZED</span>';
+                document.getElementById('ans1').disabled = true;
+                document.getElementById('ans2').disabled = true;
+                document.getElementById('main-btn').disabled = true;
+
+                setTimeout(() => {
+                    currentIdx++;
+                    if (currentIdx < missionList.length) {
+                        loadQuest();
+                    } else {
+                        finishMission();
+                    }
+                }, 1000);
+            } else {
+                // Lógica de erros e tentativas
+                attemptsCount++;
+                card.classList.remove('animate-card');
+                card.classList.add('shake');
+                feedback.innerHTML = `<span class="text-red-500"><i class="fa-solid fa-triangle-exclamation mr-2"></i>ERROR (${attemptsCount}/4)</span>`;
+                
+                // Se falhou 4 vezes, mostra a resposta
+                if (attemptsCount >= 4) {
+                    reveal.style.display = "block";
+                    revealText.innerText = `${q.a1[0]} / ${q.a2[0]}`;
+                    feedback.innerHTML = '<span class="text-wolfGold">SYNTAX OVERRIDE ACTIVE</span>';
+                }
+
+                setTimeout(() => card.classList.remove('shake'), 400);
+            }
+        }
+
+        function finishMission() {
+            document.getElementById('ui-header').classList.add('hidden');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.remove('hidden');
+        }
+
+        // Navegação entre campos com Enter
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                if (document.activeElement.id === 'ans1') {
+                    document.getElementById('ans2').focus();
+                } else {
+                    checkAnswer();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
